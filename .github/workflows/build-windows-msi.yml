@@ -1,4 +1,4 @@
-name: Build Windows MSI
+name: Build Windows Installers
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 jobs:
-  build-msi:
+  build-installers:
     runs-on: windows-latest
 
     steps:
@@ -21,12 +21,19 @@ jobs:
           java-version: '21'
           cache: gradle
 
-      - name: Build MSI
-        run: .\gradlew.bat :desktopApp:packageMsi --stacktrace
+      - name: Build MSI and EXE
+        run: .\gradlew.bat :desktopApp:packageMsi :desktopApp:packageExe --stacktrace
 
       - name: Upload MSI
         uses: actions/upload-artifact@v7
         with:
           name: NewPipe-Windows-MSI
           path: desktopApp/build/compose/binaries/main/msi/*.msi
+          if-no-files-found: error
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v7
+        with:
+          name: NewPipe-Windows-EXE
+          path: desktopApp/build/compose/binaries/main/exe/*.exe
           if-no-files-found: error
